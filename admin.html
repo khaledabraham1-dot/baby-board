@@ -55,6 +55,7 @@
             border: 2px solid #ddd;
             border-radius: 10px;
             font-size: 1em;
+            box-sizing: border-box;
         }
         
         .btn {
@@ -68,6 +69,12 @@
             color: white;
             text-decoration: none;
             display: inline-block;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
         
         .stats-grid {
@@ -181,6 +188,12 @@
                         <option value="CSS">CSS</option>
                         <option value="JavaScript">JavaScript</option>
                         <option value="Python">Python</option>
+                        <option value="PHP">PHP</option>
+                        <option value="SQL">SQL</option>
+                        <option value="React">React</option>
+                        <option value="Node.js">Node.js</option>
+                        <option value="Java">Java</option>
+                        <option value="C#">C#</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -207,10 +220,16 @@
     </div>
 
     <script>
+        // ========== CONFIGURATION ==========
+        const CONFIG = {
+            API_URL: 'https://baby-board-backend.onrender.com'
+        };
+        
         const ADMIN_PASSWORD = "baby2024";
         let allPosts = [];
         let allUsers = [];
 
+        // ========== CONNEXION ADMIN ==========
         function checkPassword() {
             if (document.getElementById('password').value === ADMIN_PASSWORD) {
                 document.getElementById('loginSection').classList.add('hidden');
@@ -221,12 +240,13 @@
             }
         }
 
+        // ========== CHARGEMENT DES DONNÉES ==========
         async function loadData() {
             try {
-                const postsRes = await fetch('http://localhost:3000/posts');
+                const postsRes = await fetch(`${CONFIG.API_URL}/posts`);
                 allPosts = await postsRes.json();
                 
-                const usersRes = await fetch('http://localhost:3000/users');
+                const usersRes = await fetch(`${CONFIG.API_URL}/users`);
                 allUsers = await usersRes.json();
                 
                 displayGlobalStats();
@@ -235,15 +255,15 @@
                 displayPostsTable();
                 
             } catch (error) {
-                alert('Erreur de chargement');
+                alert('Erreur de chargement des données');
             }
         }
 
+        // ========== STATS GLOBALES ==========
         function displayGlobalStats() {
             const totalPosts = allPosts.length;
             const totalUsers = allUsers.length;
             const totalVues = allPosts.reduce((sum, p) => sum + (p.vues || 0), 0);
-            const totalComments = 0; // À calculer si besoin
             
             document.getElementById('globalStats').innerHTML = `
                 <div class="stat-card">
@@ -261,6 +281,7 @@
             `;
         }
 
+        // ========== STATS UTILISATEURS ==========
         function displayUserStats() {
             const admins = allUsers.filter(u => u.role === 'admin').length;
             const users = allUsers.filter(u => u.role === 'user').length;
@@ -277,6 +298,7 @@
             `;
         }
 
+        // ========== TABLEAU DES UTILISATEURS ==========
         function displayUsersTable() {
             const tbody = document.getElementById('usersTableBody');
             tbody.innerHTML = allUsers.map(user => `
@@ -284,14 +306,15 @@
                     <td>${user.id}</td>
                     <td>${user.nom}</td>
                     <td>${user.email}</td>
-                    <td>${user.role}</td>
+                    <td>${user.role || 'user'}</td>
                     <td>
-                        <button onclick="deleteUser(${user.id})">❌</button>
+                        <button onclick="deleteUser(${user.id})" style="background: none; border: none; cursor: pointer;">❌</button>
                     </td>
                 </tr>
             `).join('');
         }
 
+        // ========== TABLEAU DES POSTS ==========
         function displayPostsTable() {
             const tbody = document.getElementById('postsTableBody');
             tbody.innerHTML = allPosts.map(post => `
@@ -299,25 +322,27 @@
                     <td>${post.titre}</td>
                     <td>${post.langage}</td>
                     <td>${post.auteur}</td>
-                    <td>${post.vues || 0}</td>
+                    <td><strong>${post.vues || 0}</strong></td>
                     <td>${post.date}</td>
                 </tr>
             `).join('');
         }
 
+        // ========== SUPPRIMER UN UTILISATEUR ==========
         async function deleteUser(userId) {
             if (!confirm('Supprimer cet utilisateur ?')) return;
             
             try {
-                await fetch(`http://localhost:3000/users/${userId}`, {
+                await fetch(`${CONFIG.API_URL}/users/${userId}`, {
                     method: 'DELETE'
                 });
                 loadData();
             } catch (error) {
-                alert('Erreur');
+                alert('Erreur lors de la suppression');
             }
         }
 
+        // ========== AJOUTER UN POST ==========
         async function addPost() {
             const newPost = {
                 titre: document.getElementById('titre').value,
@@ -329,24 +354,35 @@
                 vues: 0
             };
 
+            // Validation
+            if (!newPost.titre || !newPost.description || !newPost.url || !newPost.langage || !newPost.auteur) {
+                alert('Tous les champs sont requis');
+                return;
+            }
+
             try {
-                await fetch('http://localhost:3000/posts', {
+                const response = await fetch(`${CONFIG.API_URL}/posts`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(newPost)
                 });
                 
-                alert('✅ Post ajouté !');
-                loadData();
-                
-                // Reset form
-                document.getElementById('titre').value = '';
-                document.getElementById('description').value = '';
-                document.getElementById('url').value = '';
-                document.getElementById('auteur').value = '';
+                if (response.ok) {
+                    alert('✅ Post ajouté avec succès !');
+                    loadData();
+                    
+                    // Reset form
+                    document.getElementById('titre').value = '';
+                    document.getElementById('description').value = '';
+                    document.getElementById('url').value = '';
+                    document.getElementById('auteur').value = '';
+                    document.getElementById('langage').value = '';
+                } else {
+                    alert('❌ Erreur lors de l\'ajout');
+                }
                 
             } catch (error) {
-                alert('❌ Erreur');
+                alert('❌ Erreur de connexion au serveur');
             }
         }
     </script>
