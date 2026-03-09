@@ -1,0 +1,13 @@
+{
+  "name": "baby-board",
+  "version": "1.0.0",
+  "description": "Baby Board - Mur de connaissances collaboratives",
+  "main": "index.js",
+  "scripts": {
+    "start": "json-server --watch db.json --port 3000",
+    "build": "echo 'Build complete'"
+  },
+  "dependencies": {
+    "json-server": "^0.17.4"
+  }
+}

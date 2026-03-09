@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Baby Board</title>
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #333;
+            --accent: #667eea;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .login-section, .dashboard-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .stat-card {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .posts-table, .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .posts-table th, .users-table th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .posts-table td, .users-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        h2, h3 {
+            color: var(--text-primary);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Admin Dashboard</h1>
+            <a href="index.html" class="btn">← Retour au site</a>
+        </div>
+
+        <!-- Login -->
+        <div id="loginSection" class="login-section">
+            <h2>Connexion Admin</h2>
+            <div class="form-group">
+                <input type="password" id="password" placeholder="Mot de passe">
+            </div>
+            <button class="btn" onclick="checkPassword()">Se connecter</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboardSection" class="dashboard-section hidden">
+            <h2>Tableau de bord</h2>
+            
+            <!-- Stats globales -->
+            <div class="stats-grid" id="globalStats"></div>
+
+            <!-- Stats utilisateurs -->
+            <h3>Utilisateurs</h3>
+            <div class="stats-grid" id="userStats"></div>
+            
+            <!-- Tableau des utilisateurs -->
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+            </table>
+
+            <!-- Formulaire ajout post -->
+            <h3>Ajouter une ressource</h3>
+            <form id="addPostForm">
+                <div class="form-group">
+                    <input type="text" id="titre" placeholder="Titre" required>
+                </div>
+                <div class="form-group">
+                    <textarea id="description" placeholder="Description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <input type="url" id="url" placeholder="URL" required>
+                </div>
+                <div class="form-group">
+                    <select id="langage" required>
+                        <option value="">Langage</option>
+                        <option value="HTML">HTML</option>
+                        <option value="CSS">CSS</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="Python">Python</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="text" id="auteur" placeholder="Auteur" required>
+                </div>
+                <button type="button" class="btn" onclick="addPost()">Publier</button>
+            </form>
+
+            <!-- Tableau des posts -->
+            <h3>Ressources</h3>
+            <table class="posts-table">
+                <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Langage</th>
+                        <th>Auteur</th>
+                        <th>Vues</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody id="postsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_PASSWORD = "baby2024";
+        let allPosts = [];
+        let allUsers = [];
+
+        function checkPassword() {
+            if (document.getElementById('password').value === ADMIN_PASSWORD) {
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('dashboardSection').classList.remove('hidden');
+                loadData();
+            } else {
+                alert('Mot de passe incorrect');
+            }
+        }
+
+        async function loadData() {
+            try {
+                const postsRes = await fetch('http://localhost:3000/posts');
+                allPosts = await postsRes.json();
+                
+                const usersRes = await fetch('http://localhost:3000/users');
+                allUsers = await usersRes.json();
+                
+                displayGlobalStats();
+                displayUserStats();
+                displayUsersTable();
+                displayPostsTable();
+                
+            } catch (error) {
+                alert('Erreur de chargement');
+            }
+        }
+
+        function displayGlobalStats() {
+            const totalPosts = allPosts.length;
+            const totalUsers = allUsers.length;
+            const totalVues = allPosts.reduce((sum, p) => sum + (p.vues || 0), 0);
+            const totalComments = 0; // À calculer si besoin
+            
+            document.getElementById('globalStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${totalPosts}</div>
+                    <div>Ressources</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${totalUsers}</div>
+                    <div>Utilisateurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${totalVues}</div>
+                    <div>Vues totales</div>
+                </div>
+            `;
+        }
+
+        function displayUserStats() {
+            const admins = allUsers.filter(u => u.role === 'admin').length;
+            const users = allUsers.filter(u => u.role === 'user').length;
+            
+            document.getElementById('userStats').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${admins}</div>
+                    <div>Administrateurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${users}</div>
+                    <div>Utilisateurs</div>
+                </div>
+            `;
+        }
+
+        function displayUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = allUsers.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.nom}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                    <td>
+                        <button onclick="deleteUser(${user.id})">❌</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function displayPostsTable() {
+            const tbody = document.getElementById('postsTableBody');
+            tbody.innerHTML = allPosts.map(post => `
+                <tr>
+                    <td>${post.titre}</td>
+                    <td>${post.langage}</td>
+                    <td>${post.auteur}</td>
+                    <td>${post.vues || 0}</td>
+                    <td>${post.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('Supprimer cet utilisateur ?')) return;
+            
+            try {
+                await fetch(`http://localhost:3000/users/${userId}`, {
+                    method: 'DELETE'
+                });
+                loadData();
+            } catch (error) {
+                alert('Erreur');
+            }
+        }
+
+        async function addPost() {
+            const newPost = {
+                titre: document.getElementById('titre').value,
+                description: document.getElementById('description').value,
+                url: document.getElementById('url').value,
+                date: new Date().toISOString().split('T')[0],
+                langage: document.getElementById('langage').value,
+                auteur: document.getElementById('auteur').value,
+                vues: 0
+            };
+
+            try {
+                await fetch('http://localhost:3000/posts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newPost)
+                });
+                
+                alert('✅ Post ajouté !');
+                loadData();
+                
+                // Reset form
+                document.getElementById('titre').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('url').value = '';
+                document.getElementById('auteur').value = '';
+                
+            } catch (error) {
+                alert('❌ Erreur');
+            }
+        }
+    </script>
+</body>
+</html>

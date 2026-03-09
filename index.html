@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Board - Le mur de la connaissance</title>
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    <style>
+        /* ========== VARIABLES ========== */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #333;
+            --text-secondary: #666;
+            --accent: #667eea;
+            --accent-hover: #764ba2;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            --footer-bg: rgba(0, 0, 0, 0.2);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --card-bg: rgba(26, 26, 46, 0.95);
+            --text-primary: #fff;
+            --text-secondary: #ccc;
+            --accent: #0f3460;
+            --accent-hover: #16213e;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            --footer-bg: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* ========== BOUTONS ========== */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-link {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        /* ========== MODAL DE CONNEXION ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-content h2 {
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .modal-content input:focus {
+            border-color: var(--accent);
+            outline: none;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .switch-modal {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .switch-modal:hover {
+            color: var(--accent);
+        }
+
+        /* ========== PROFIL UTILISATEUR ========== */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* ========== RESTE DU CSS (IDENTIQUE À AVANT) ========== */
+        .welcome-message {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: slideDown 0.5s;
+        }
+
+        .search-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            font-size: 1em;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .filters {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .filter-tag {
+            padding: 8px 16px;
+            border-radius: 50px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-tag.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .post-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .post-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .post-title {
+            color: var(--text-primary);
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            padding: 15px 0;
+            border-top: 1px solid rgba(102, 126, 234, 0.2);
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .lang-badge {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.85em;
+        }
+
+        .comments-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .add-comment {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .add-comment input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid var(--accent);
+            border-radius: 50px;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .footer {
+            background: var(--footer-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            transform: translateY(-5px);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .social-link.email {
+            width: auto;
+            padding: 0 20px;
+            border-radius: 50px;
+            gap: 10px;
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            display: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header avec authentification -->
+        <div class="header">
+            <div>
+                <h1>📚 Baby Board</h1>
+                <p>Le mur de la connaissance collaborative</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="toggleTheme()">
+                    <span id="theme-icon">🌙</span>
+                </button>
+                
+                <!-- Affichage connecté / non connecté -->
+                <div id="authSection">
+                    <!-- Sera rempli par JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Message de bienvenue personnalisé -->
+        <div class="welcome-message" id="welcomeMessage"></div>
+
+        <!-- Modal de connexion/inscription -->
+        <div class="modal" id="authModal">
+            <div class="modal-content">
+                <h2 id="modalTitle">Connexion</h2>
+                
+                <input type="text" id="authName" placeholder="Nom" style="display: none;">
+                <input type="email" id="authEmail" placeholder="Email">
+                <input type="password" id="authPassword" placeholder="Mot de passe">
+                
+                <div class="modal-buttons">
+                    <button class="btn-primary" id="authActionBtn" onclick="handleAuth()">Se connecter</button>
+                    <button class="btn-secondary" onclick="closeModal()">Annuler</button>
+                </div>
+                
+                <div class="switch-modal" id="switchAuth" onclick="switchAuthMode()">
+                    Pas de compte ? Inscris-toi
+                </div>
+            </div>
+        </div>
+
+        <!-- Barre de recherche -->
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="🔍 Rechercher...">
+        </div>
+
+        <!-- Filtres -->
+        <div class="filters" id="filters">
+            <button class="filter-tag active" onclick="filterByLanguage('all')">Tous</button>
+        </div>
+
+        <!-- Conteneur des posts -->
+        <div id="posts-container">
+            <div class="loading">Chargement...</div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-text">Réalisé par Khaled Souleymane</div>
+            <div class="social-links">
+                <button onclick="trackSocialClick('facebook')" class="social-link">📘</button>
+                <button onclick="trackSocialClick('instagram')" class="social-link">📷</button>
+                <button onclick="trackSocialClick('linkedin')" class="social-link">🔗</button>
+                <button onclick="trackSocialClick('email')" class="social-link email">
+                    ✉️ <span>khaledabram1@gmail.com</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <button id="backToTop" class="back-to-top" onclick="scrollToTop()">↑</button>
+
+    <script>
+        // ========== CONFIGURATION ==========
+        const CONFIG = {
+            API_URL: 'http://localhost:3000'
+        };
+
+        // ========== ÉTAT DE L'APPLICATION ==========
+        let currentUser = null;
+        let allPosts = [];
+        let currentLanguage = 'all';
+        let currentSearch = '';
+        let isLoginMode = true;
+
+        // ========== CHARGEMENT INITIAL ==========
+        async function loadPosts() {
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/posts`);
+                allPosts = await response.json();
+                updateFilters();
+                filterPosts();
+                updateUI();
+            } catch (error) {
+                console.error('Erreur chargement', error);
+            }
+        }
+
+        // ========== GESTION DE L'AUTHENTIFICATION ==========
+        function updateUI() {
+            const authSection = document.getElementById('authSection');
+            
+            if (currentUser) {
+                // Utilisateur connecté
+                authSection.innerHTML = `
+                    <div class="user-info">
+                        <div class="user-avatar">${currentUser.nom.charAt(0)}</div>
+                        <span class="user-name">${currentUser.nom}</span>
+                        <button class="btn btn-secondary" onclick="logout()">Déconnexion</button>
+                    </div>
+                `;
+                
+                // Message de bienvenue personnalisé
+                const visits = localStorage.getItem(`visits_${currentUser.id}`) || 0;
+                const newVisits = parseInt(visits) + 1;
+                localStorage.setItem(`visits_${currentUser.id}`, newVisits);
+                
+                showMessage(`👋 Bonjour ${currentUser.nom} ! ${newVisits}ème visite.`);
+                
+            } else {
+                // Utilisateur non connecté
+                authSection.innerHTML = `
+                    <button class="btn btn-primary" onclick="openModal()">Se connecter</button>
+                `;
+                
+                // Message générique
+                showMessage('👋 Bienvenue ! Connecte-toi pour commenter.');
+            }
+        }
+
+        function openModal(mode = 'login') {
+            isLoginMode = mode === 'login';
+            document.getElementById('modalTitle').textContent = isLoginMode ? 'Connexion' : 'Inscription';
+            document.getElementById('authName').style.display = isLoginMode ? 'none' : 'block';
+            document.getElementById('authActionBtn').textContent = isLoginMode ? 'Se connecter' : 'S\'inscrire';
+            document.getElementById('switchAuth').textContent = isLoginMode ? 'Pas de compte ? Inscris-toi' : 'Déjà un compte ? Connecte-toi';
+            document.getElementById('authModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').classList.remove('active');
+            document.getElementById('authName').value = '';
+            document.getElementById('authEmail').value = '';
+            document.getElementById('authPassword').value = '';
+        }
+
+        function switchAuthMode() {
+            isLoginMode = !isLoginMode;
+            openModal(isLoginMode ? 'login' : 'register');
+        }
+
+        async function handleAuth() {
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+            
+            if (!email || !password) {
+                alert('Email et mot de passe requis');
+                return;
+            }
+
+            if (isLoginMode) {
+                // Connexion
+                try {
+                    const response = await fetch(`${CONFIG.API_URL}/users?email=${email}&password=${password}`);
+                    const users = await response.json();
+                    
+                    if (users.length > 0) {
+                        currentUser = users[0];
+                        closeModal();
+                        updateUI();
+                        loadPosts(); // Recharger pour mettre à jour les commentaires
+                    } else {
+                        alert('Email ou mot de passe incorrect');
+                    }
+                } catch (error) {
+                    alert('Erreur de connexion');
+                }
+            } else {
+                // Inscription
+                const nom = document.getElementById('authName').value;
+                
+                if (!nom) {
+                    alert('Nom requis');
+                    return;
+                }
+
+                try {
+                    // Vérifier si l'email existe déjà
+                    const checkResponse = await fetch(`${CONFIG.API_URL}/users?email=${email}`);
+                    const existingUsers = await checkResponse.json();
+                    
+                    if (existingUsers.length > 0) {
+                        alert('Cet email est déjà utilisé');
+                        return;
+                    }
+
+                    // Créer nouvel utilisateur
+                    const newUser = {
+                        nom: nom,
+                        email: email,
+                        password: password,
+                        role: 'user'
+                    };
+
+                    const response = await fetch(`${CONFIG.API_URL}/users`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newUser)
+                    });
+
+                    if (response.ok) {
+                        alert('Inscription réussie ! Connecte-toi maintenant.');
+                        switchAuthMode();
+                    }
+                } catch (error) {
+                    alert('Erreur lors de l\'inscription');
+                }
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            updateUI();
+            loadPosts();
+        }
+
+        // ========== FILTRES ==========
+        function updateFilters() {
+            const languages = [...new Set(allPosts.map(post => post.langage))];
+            const filtersDiv = document.getElementById('filters');
+            
+            languages.forEach(lang => {
+                const button = document.createElement('button');
+                button.className = 'filter-tag';
+                button.textContent = lang;
+                button.onclick = () => filterByLanguage(lang);
+                filtersDiv.appendChild(button);
+            });
+        }
+
+        function filterByLanguage(lang) {
+            currentLanguage = lang;
+            
+            document.querySelectorAll('.filter-tag').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent === lang || (lang === 'all' && btn.textContent === 'Tous')) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            filterPosts();
+        }
+
+        function filterPosts() {
+            currentSearch = document.getElementById('search-input').value.toLowerCase();
+            
+            const filtered = allPosts.filter(post => {
+                const matchesLanguage = currentLanguage === 'all' || post.langage === currentLanguage;
+                const matchesSearch = 
+                    post.titre.toLowerCase().includes(currentSearch) ||
+                    post.description.toLowerCase().includes(currentSearch);
+                
+                return matchesLanguage && matchesSearch;
+            });
+            
+            displayPosts(filtered);
+        }
+
+        // ========== AFFICHAGE DES POSTS ==========
+        async function displayPosts(posts) {
+            const container = document.getElementById('posts-container');
+            
+            container.innerHTML = '<div class="posts-grid"></div>';
+            const grid = container.querySelector('.posts-grid');
+            
+            for (const post of posts) {
+                // Récupérer les commentaires pour ce post
+                const commentsResponse = await fetch(`${CONFIG.API_URL}/comments?postId=${post.id}`);
+                const comments = await commentsResponse.json();
+                
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                
+                card.innerHTML = `
+                    <h2 class="post-title">${post.titre}</h2>
+                    <div class="post-date">📅 ${post.date}</div>
+                    <p class="post-description">${post.description}</p>
+                    <div class="post-meta">
+                        <span class="meta-item">✍️ ${post.auteur}</span>
+                        <span class="lang-badge">${post.langage}</span>
+                    </div>
+                    <div class="post-actions">
+                        <a onclick="incrementVues(${post.id}, '${post.url}')" class="btn-link">
+                            Voir la ressource →
+                        </a>
+                    </div>
+                    
+                    <!-- Section commentaires -->
+                    <div class="comments-section">
+                        <button class="btn-comments" onclick="toggleComments(${post.id})">
+                            💬 ${comments.length} commentaire(s)
+                        </button>
+                        
+                        <div class="comments-list" id="comments-${post.id}" style="display: none;">
+                            ${comments.map(c => `
+                                <div class="comment">
+                                    <strong>${c.auteur}</strong> 
+                                    <small>${c.date}</small>
+                                    <p>${c.contenu}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        ${currentUser ? `
+                            <div class="add-comment">
+                                <input type="text" id="comment-${post.id}" placeholder="Ton commentaire...">
+                                <button onclick="addComment(${post.id})">Envoyer</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+                
+                grid.appendChild(card);
+            }
+        }
+
+        // ========== COMMENTAIRES ==========
+        function toggleComments(postId) {
+            const commentsDiv = document.getElementById(`comments-${postId}`);
+            commentsDiv.style.display = commentsDiv.style.display === 'none' ? 'block' : 'none';
+        }
+
+        async function addComment(postId) {
+            if (!currentUser) {
+                alert('Connecte-toi pour commenter');
+                return;
+            }
+
+            const input = document.getElementById(`comment-${postId}`);
+            const contenu = input.value.trim();
+            
+            if (!contenu) return;
+
+            try {
+                await fetch(`${CONFIG.API_URL}/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        postId: postId,
+                        auteur: currentUser.nom,
+                        userId: currentUser.id,
+                        contenu: contenu,
+                        date: new Date().toISOString().split('T')[0],
+                        likes: 0
+                    })
+                });
+                
+                input.value = '';
+                filterPosts(); // Recharger pour voir le commentaire
+                
+            } catch (error) {
+                alert('Erreur lors de l\'ajout du commentaire');
+            }
+        }
+
+        // ========== VUES ==========
+        async function incrementVues(postId, url) {
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/posts/${postId}`);
+                const post = await response.json();
+                
+                const nouvellesVues = (post.vues || 0) + 1;
+                
+                await fetch(`${CONFIG.API_URL}/posts/${postId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ vues: nouvellesVues })
+                });
+                
+                window.open(url, '_blank');
+                
+            } catch (error) {
+                window.open(url, '_blank');
+            }
+        }
+
+        // ========== MESSAGE ==========
+        function showMessage(text) {
+            const msg = document.getElementById('welcomeMessage');
+            msg.textContent = text;
+            msg.style.display = 'block';
+            
+            setTimeout(() => {
+                msg.style.opacity = '0';
+                setTimeout(() => {
+                    msg.style.display = 'none';
+                    msg.style.opacity = '1';
+                }, 500);
+            }, 3000);
+        }
+
+        // ========== THEME ==========
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        }
+
+        // ========== BACK TO TOP ==========
+        window.onscroll = function() {
+            const btn = document.getElementById('backToTop');
+            btn.style.display = document.body.scrollTop > 200 || document.documentElement.scrollTop > 200 ? 'block' : 'none';
+        };
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ========== TRACKING RESEAUX ==========
+        function trackSocialClick(platform) {
+            const urls = {
+                facebook: 'https://facebook.com/khaled.souleymane',
+                instagram: 'https://instagram.com/khaled.souleymane',
+                linkedin: 'https://linkedin.com/in/khaled-souleymane',
+                email: 'mailto:khaledabram1@gmail.com'
+            };
+            window.open(urls[platform], '_blank');
+        }
+
+        // ========== RECHERCHE DEBOUNCE ==========
+        let searchTimeout;
+        document.getElementById('search-input').addEventListener('keyup', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(filterPosts, 300);
+        });
+
+        // ========== INITIALISATION ==========
+        loadPosts();
+    </script>
+</body>
+</html>

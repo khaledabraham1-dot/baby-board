@@ -1,0 +1,148 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "nom": "Khaled",
+      "email": "khaled@example.com",
+      "password": "admin123",
+      "role": "admin"
+    },
+    {
+      "id": "2",
+      "nom": "Marie",
+      "email": "marie@example.com",
+      "password": "marie123",
+      "role": "user"
+    },
+    {
+      "id": "29db",
+      "nom": "Khaled",
+      "email": "khaledabraham1@gmail.com",
+      "password": "@Khalid10",
+      "role": "user"
+    }
+  ],
+  "posts": [
+    {
+      "id": "1",
+      "titre": "Cours HTML complet",
+      "description": "Les bases du HTML pour commencer",
+      "url": "https://developer.mozilla.org/fr/docs/Web/HTML",
+      "date": "2024-01-15",
+      "langage": "HTML",
+      "auteur": "Marie",
+      "vues": 0
+    },
+    {
+      "id": "2",
+      "titre": "Introduction à CSS",
+      "description": "Pour rendre les sites jolis",
+      "url": "https://developer.mozilla.org/fr/docs/Web/CSS",
+      "date": "2024-01-16",
+      "langage": "CSS",
+      "auteur": "Pierre",
+      "vues": 0
+    },
+    {
+      "id": "3",
+      "titre": "JavaScript moderne",
+      "description": "Les bases de JS et ES6",
+      "url": "https://developer.mozilla.org/fr/docs/Web/JavaScript",
+      "date": "2024-01-17",
+      "langage": "JavaScript",
+      "auteur": "Sophie",
+      "vues": 0
+    },
+    {
+      "id": "4",
+      "titre": "Python pour débutants",
+      "description": "Apprendre Python pas à pas",
+      "url": "https://www.python.org/about/gettingstarted/",
+      "date": "2024-01-18",
+      "langage": "Python",
+      "auteur": "Thomas",
+      "vues": 0
+    },
+    {
+      "id": "5",
+      "titre": "PHP - Les bases",
+      "description": "Créer des sites dynamiques avec PHP",
+      "url": "https://www.php.net/manual/fr/",
+      "date": "2024-01-19",
+      "langage": "PHP",
+      "auteur": "Julie",
+      "vues": 0
+    },
+    {
+      "id": "6",
+      "titre": "SQL pour les nuls",
+      "description": "Interroger des bases de données",
+      "url": "https://sql.sh/",
+      "date": "2024-01-20",
+      "langage": "SQL",
+      "auteur": "Nicolas",
+      "vues": 0
+    },
+    {
+      "id": "7",
+      "titre": "React - Introduction",
+      "description": "La bibliothèque JavaScript de Facebook",
+      "url": "https://fr.reactjs.org/",
+      "date": "2024-01-21",
+      "langage": "React",
+      "auteur": "Léa",
+      "vues": 0
+    },
+    {
+      "id": "8",
+      "titre": "Node.js pour back-end",
+      "description": "JavaScript côté serveur",
+      "url": "https://nodejs.org/",
+      "date": "2024-01-22",
+      "langage": "Node.js",
+      "auteur": "Alex",
+      "vues": 0
+    },
+    {
+      "id": "9",
+      "titre": "Java - Premiers pas",
+      "description": "Le langage des applications Android",
+      "url": "https://dev.java/",
+      "date": "2024-01-23",
+      "langage": "Java",
+      "auteur": "Camille",
+      "vues": 0
+    },
+    {
+      "id": "10",
+      "titre": "C# avec .NET",
+      "description": "Développer des applications Windows",
+      "url": "https://dotnet.microsoft.com/",
+      "date": "2024-01-24",
+      "langage": "C#",
+      "auteur": "Lucas",
+      "vues": 0
+    }
+  ],
+  "comments": [
+    {
+      "id": "1",
+      "postId": 1,
+      "auteur": "Khaled",
+      "userId": 1,
+      "contenu": "Super ressource pour débuter !",
+      "date": "2024-03-09",
+      "likes": 3
+    },
+    {
+      "id": "2",
+      "postId": 1,
+      "auteur": "Marie",
+      "userId": 2,
+      "contenu": "J'ai appris beaucoup, merci !",
+      "date": "2024-03-09",
+      "likes": 1
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
