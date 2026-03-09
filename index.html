@@ -232,7 +232,7 @@
             font-size: 1.2em;
         }
 
-        /* ========== RESTE DU CSS (IDENTIQUE À AVANT) ========== */
+        /* ========== MESSAGE DE BIENVENUE ========== */
         .welcome-message {
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
@@ -243,6 +243,12 @@
             animation: slideDown 0.5s;
         }
 
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* ========== RECHERCHE ========== */
         .search-box {
             background: var(--card-bg);
             backdrop-filter: blur(10px);
@@ -263,8 +269,19 @@
             background: rgba(255, 255, 255, 0.1);
             color: var(--text-primary);
             outline: none;
+            transition: all 0.3s;
         }
 
+        .search-box input:focus {
+            border-color: var(--accent);
+            background: var(--card-bg);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-secondary);
+        }
+
+        /* ========== FILTRES ========== */
         .filters {
             background: var(--card-bg);
             backdrop-filter: blur(10px);
@@ -286,20 +303,79 @@
             color: var(--text-primary);
             cursor: pointer;
             transition: all 0.3s;
+            font-weight: 500;
         }
 
-        .filter-tag.active {
+        .filter-tag:hover, .filter-tag.active {
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
+            border-color: transparent;
         }
 
+        /* ========== TAGS CLOUD ========== */
+        .tags-cloud {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .tag {
+            padding: 5px 15px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-size: calc(0.8em + 0.2em * var(--popularity));
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tag:hover {
+            transform: scale(1.1);
+        }
+
+        /* ========== FEATURED SECTION ========== */
+        .featured-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .featured-section h2 {
+            color: var(--text-primary);
+            margin-bottom: 20px;
+        }
+
+        .featured-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .post-card.featured {
+            background: rgba(102, 126, 234, 0.1);
+            border: 2px solid var(--accent);
+        }
+
+        /* ========== GRILLE DES POSTS ========== */
         .posts-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
             gap: 25px;
             margin-top: 30px;
+            flex: 1;
         }
 
+        /* ========== CARTE DE POST ========== */
         .post-card {
             background: var(--card-bg);
             backdrop-filter: blur(10px);
@@ -307,11 +383,26 @@
             padding: 25px;
             box-shadow: var(--shadow);
             transition: all 0.3s;
+            animation: fadeIn 0.5s ease-out;
             border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
         }
 
         .post-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .post-title {
@@ -321,15 +412,41 @@
             background: linear-gradient(135deg, #667eea, #764ba2);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .post-date {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .post-description {
+            color: var(--text-primary);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            flex: 1;
         }
 
         .post-meta {
             display: flex;
+            flex-wrap: wrap;
             gap: 15px;
-            margin: 15px 0;
+            margin-bottom: 20px;
             padding: 15px 0;
             border-top: 1px solid rgba(102, 126, 234, 0.2);
             border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-secondary);
+            font-size: 0.95em;
         }
 
         .lang-badge {
@@ -338,12 +455,84 @@
             padding: 4px 12px;
             border-radius: 50px;
             font-size: 0.85em;
+            font-weight: 600;
         }
 
+        .post-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .btn-link {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.6);
+        }
+
+        /* ========== COMMENTAIRES ========== */
         .comments-section {
             margin-top: 20px;
             padding-top: 20px;
             border-top: 1px solid rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-comments {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-comments:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .comments-list {
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .comment {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .comment strong {
+            color: var(--accent);
+        }
+
+        .comment small {
+            color: var(--text-secondary);
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        .comment p {
+            color: var(--text-primary);
+            margin: 5px 0;
         }
 
         .add-comment {
@@ -361,50 +550,46 @@
             color: var(--text-primary);
         }
 
-        .footer {
-            background: var(--footer-bg);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 30px;
-            margin-top: 50px;
-            text-align: center;
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 25px;
-            flex-wrap: wrap;
-            margin-top: 20px;
-        }
-
-        .social-link {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: var(--card-bg);
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5em;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .social-link:hover {
-            transform: translateY(-5px);
+        .add-comment button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 50px;
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
+            cursor: pointer;
         }
 
-        .social-link.email {
-            width: auto;
-            padding: 0 20px;
-            border-radius: 50px;
-            gap: 10px;
+        /* ========== SKELETONS ========== */
+        .skeleton-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
         }
 
+        .skeleton-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            animation: skeleton-loading 1.5s infinite;
+        }
+
+        @keyframes skeleton-loading {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        .skeleton-line {
+            height: 20px;
+            background: rgba(102, 126, 234, 0.2);
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .skeleton-line.short { width: 60%; }
+        .skeleton-line.medium { width: 80%; }
+
+        /* ========== BACK TO TOP ========== */
         .back-to-top {
             position: fixed;
             bottom: 30px;
@@ -417,14 +602,119 @@
             border: none;
             font-size: 1.5em;
             cursor: pointer;
-            display: none;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
             z-index: 1000;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        /* ========== MESSAGES ========== */
+        .error-message {
+            background: rgba(255, 99, 71, 0.2);
+            color: tomato;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid tomato;
+        }
+
+        .warning-message {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ffc107;
+            margin-bottom: 20px;
+        }
+
+        /* ========== FOOTER ========== */
+        .footer {
+            background: var(--footer-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 50px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .footer-text {
+            color: var(--text-primary);
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1.5em;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            border: none;
+        }
+
+        .social-link:hover {
+            transform: translateY(-5px) scale(1.1);
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .social-link.email {
+            width: auto;
+            padding: 0 20px;
+            border-radius: 50px;
+            gap: 10px;
+        }
+
+        .social-link.email span {
+            font-size: 0.8em;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .posts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filters {
+                border-radius: 20px;
+            }
+            
+            .social-links {
+                gap: 15px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Header avec authentification -->
+        <!-- Header avec bouton theme -->
         <div class="header">
             <div>
                 <h1>📚 Baby Board</h1>
@@ -432,18 +722,18 @@
             </div>
             <div class="header-actions">
                 <button class="btn btn-secondary" onclick="toggleTheme()">
-                    <span id="theme-icon">🌙</span>
+                    <span id="theme-icon">🌙</span> Mode sombre
                 </button>
-                
-                <!-- Affichage connecté / non connecté -->
-                <div id="authSection">
-                    <!-- Sera rempli par JS -->
-                </div>
             </div>
         </div>
 
-        <!-- Message de bienvenue personnalisé -->
+        <!-- Message de bienvenue -->
         <div class="welcome-message" id="welcomeMessage"></div>
+
+        <!-- Section Auth (connexion/inscription) -->
+        <div id="authSection" class="header-actions" style="justify-content: center; margin-bottom: 20px;">
+            <!-- Sera rempli par JS -->
+        </div>
 
         <!-- Modal de connexion/inscription -->
         <div class="modal" id="authModal">
@@ -467,20 +757,27 @@
 
         <!-- Barre de recherche -->
         <div class="search-box">
-            <input type="text" id="search-input" placeholder="🔍 Rechercher...">
+            <input type="text" id="search-input" placeholder="🔍 Rechercher un titre, une description, un auteur...">
         </div>
 
-        <!-- Filtres -->
+        <!-- Tags cloud -->
+        <div class="tags-cloud" id="tagsCloud"></div>
+
+        <!-- Filtres par langage -->
         <div class="filters" id="filters">
             <button class="filter-tag active" onclick="filterByLanguage('all')">Tous</button>
         </div>
 
-        <!-- Conteneur des posts -->
-        <div id="posts-container">
-            <div class="loading">Chargement...</div>
+        <!-- Posts en avant -->
+        <div class="featured-section" id="featuredSection" style="display: none;">
+            <h2>✨ Nouveautés</h2>
+            <div class="featured-grid" id="featuredGrid"></div>
         </div>
 
-        <!-- Footer -->
+        <!-- Conteneur des posts -->
+        <div id="posts-container"></div>
+
+        <!-- Footer avec réseaux sociaux -->
         <footer class="footer">
             <div class="footer-text">Réalisé par Khaled Souleymane</div>
             <div class="social-links">
@@ -494,40 +791,27 @@
         </footer>
     </div>
 
-    <button id="backToTop" class="back-to-top" onclick="scrollToTop()">↑</button>
+    <!-- Bouton retour en haut -->
+    <button id="backToTop" class="back-to-top" onclick="scrollToTop()" style="display: none;">↑</button>
 
     <script>
         // ========== CONFIGURATION ==========
         const CONFIG = {
-            API_URL: 'http://localhost:3000'
+            API_URL: 'https://baby-board-backend.onrender.com'
         };
 
-        // ========== ÉTAT DE L'APPLICATION ==========
+        // ========== VARIABLES GLOBALES ==========
         let currentUser = null;
         let allPosts = [];
         let currentLanguage = 'all';
         let currentSearch = '';
         let isLoginMode = true;
 
-        // ========== CHARGEMENT INITIAL ==========
-        async function loadPosts() {
-            try {
-                const response = await fetch(`${CONFIG.API_URL}/posts`);
-                allPosts = await response.json();
-                updateFilters();
-                filterPosts();
-                updateUI();
-            } catch (error) {
-                console.error('Erreur chargement', error);
-            }
-        }
-
         // ========== GESTION DE L'AUTHENTIFICATION ==========
-        function updateUI() {
+        function updateAuthUI() {
             const authSection = document.getElementById('authSection');
             
             if (currentUser) {
-                // Utilisateur connecté
                 authSection.innerHTML = `
                     <div class="user-info">
                         <div class="user-avatar">${currentUser.nom.charAt(0)}</div>
@@ -535,22 +819,10 @@
                         <button class="btn btn-secondary" onclick="logout()">Déconnexion</button>
                     </div>
                 `;
-                
-                // Message de bienvenue personnalisé
-                const visits = localStorage.getItem(`visits_${currentUser.id}`) || 0;
-                const newVisits = parseInt(visits) + 1;
-                localStorage.setItem(`visits_${currentUser.id}`, newVisits);
-                
-                showMessage(`👋 Bonjour ${currentUser.nom} ! ${newVisits}ème visite.`);
-                
             } else {
-                // Utilisateur non connecté
                 authSection.innerHTML = `
-                    <button class="btn btn-primary" onclick="openModal()">Se connecter</button>
+                    <button class="btn btn-primary" onclick="openModal()">Se connecter / S'inscrire</button>
                 `;
-                
-                // Message générique
-                showMessage('👋 Bienvenue ! Connecte-toi pour commenter.');
             }
         }
 
@@ -592,14 +864,15 @@
                     
                     if (users.length > 0) {
                         currentUser = users[0];
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
                         closeModal();
-                        updateUI();
-                        loadPosts(); // Recharger pour mettre à jour les commentaires
+                        updateAuthUI();
+                        loadPosts();
                     } else {
                         alert('Email ou mot de passe incorrect');
                     }
                 } catch (error) {
-                    alert('Erreur de connexion');
+                    alert('Erreur de connexion au serveur');
                 }
             } else {
                 // Inscription
@@ -611,7 +884,7 @@
                 }
 
                 try {
-                    // Vérifier si l'email existe déjà
+                    // Vérifier si l'email existe
                     const checkResponse = await fetch(`${CONFIG.API_URL}/users?email=${email}`);
                     const existingUsers = await checkResponse.json();
                     
@@ -646,8 +919,83 @@
 
         function logout() {
             currentUser = null;
-            updateUI();
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
             loadPosts();
+        }
+
+        // ========== CHARGEMENT DES POSTS ==========
+        async function loadPosts() {
+            showSkeletons();
+            
+            // Vérifier si un utilisateur est déjà connecté
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateAuthUI();
+            } else {
+                updateAuthUI();
+            }
+            
+            try {
+                const response = await fetch(`${CONFIG.API_URL}/posts`);
+                allPosts = await response.json();
+                
+                updateFilters();
+                filterPosts();
+                updateTagsCloud();
+                showFeaturedPosts();
+                showWelcomeMessage();
+                
+            } catch (error) {
+                document.getElementById('posts-container').innerHTML = `
+                    <div class="error-message">
+                        ⚠️ Erreur de chargement. Vérifie que le serveur est accessible.
+                    </div>
+                `;
+            }
+        }
+
+        // ========== SKELETONS ==========
+        function showSkeletons() {
+            const container = document.getElementById('posts-container');
+            let skeletons = '<div class="skeleton-grid">';
+            for (let i = 0; i < 6; i++) {
+                skeletons += `
+                    <div class="skeleton-card">
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line medium"></div>
+                        <div class="skeleton-line"></div>
+                        <div class="skeleton-line short"></div>
+                    </div>
+                `;
+            }
+            skeletons += '</div>';
+            container.innerHTML = skeletons;
+        }
+
+        // ========== MESSAGE DE BIENVENUE ==========
+        function showWelcomeMessage() {
+            const message = document.getElementById('welcomeMessage');
+            
+            if (currentUser) {
+                const visits = localStorage.getItem(`visits_${currentUser.id}`) || 0;
+                const newVisits = parseInt(visits) + 1;
+                localStorage.setItem(`visits_${currentUser.id}`, newVisits);
+                
+                message.textContent = `👋 Bonjour ${currentUser.nom} ! C'est ta ${newVisits}ème visite.`;
+            } else {
+                message.textContent = '👋 Bienvenue ! Connecte-toi pour commenter et profiter pleinement du site.';
+            }
+            
+            setTimeout(() => {
+                message.style.opacity = '0';
+                setTimeout(() => {
+                    message.style.display = 'none';
+                    message.style.opacity = '1';
+                }, 500);
+            }, 5000);
         }
 
         // ========== FILTRES ==========
@@ -684,7 +1032,9 @@
                 const matchesLanguage = currentLanguage === 'all' || post.langage === currentLanguage;
                 const matchesSearch = 
                     post.titre.toLowerCase().includes(currentSearch) ||
-                    post.description.toLowerCase().includes(currentSearch);
+                    post.description.toLowerCase().includes(currentSearch) ||
+                    (post.auteur && post.auteur.toLowerCase().includes(currentSearch)) ||
+                    (post.langage && post.langage.toLowerCase().includes(currentSearch));
                 
                 return matchesLanguage && matchesSearch;
             });
@@ -692,28 +1042,77 @@
             displayPosts(filtered);
         }
 
+        // ========== TAGS CLOUD ==========
+        function updateTagsCloud() {
+            const tagCount = {};
+            allPosts.forEach(post => {
+                tagCount[post.langage] = (tagCount[post.langage] || 0) + 1;
+            });
+            
+            const max = Math.max(...Object.values(tagCount));
+            const cloud = document.getElementById('tagsCloud');
+            
+            cloud.innerHTML = Object.entries(tagCount).map(([tag, count]) => `
+                <span class="tag" style="--popularity: ${count/max}" onclick="filterByLanguage('${tag}')">
+                    ${tag} (${count})
+                </span>
+            `).join('');
+        }
+
+        // ========== POSTS EN AVANT ==========
+        function showFeaturedPosts() {
+            const featured = allPosts.slice(-3).reverse();
+            const grid = document.getElementById('featuredGrid');
+            
+            grid.innerHTML = featured.map(post => `
+                <div class="post-card featured" onclick="filterByLanguage('${post.langage}')">
+                    <h3>${post.titre}</h3>
+                    <p>${post.description.substring(0, 50)}...</p>
+                    <small>${post.date}</small>
+                </div>
+            `).join('');
+            
+            document.getElementById('featuredSection').style.display = 'block';
+        }
+
         // ========== AFFICHAGE DES POSTS ==========
         async function displayPosts(posts) {
             const container = document.getElementById('posts-container');
+            
+            if (posts.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 60px; color: var(--text-primary);">
+                        🤷 Aucun résultat trouvé
+                    </div>
+                `;
+                return;
+            }
             
             container.innerHTML = '<div class="posts-grid"></div>';
             const grid = container.querySelector('.posts-grid');
             
             for (const post of posts) {
-                // Récupérer les commentaires pour ce post
-                const commentsResponse = await fetch(`${CONFIG.API_URL}/comments?postId=${post.id}`);
-                const comments = await commentsResponse.json();
+                // Récupérer les commentaires
+                let comments = [];
+                try {
+                    const commentsRes = await fetch(`${CONFIG.API_URL}/comments?postId=${post.id}`);
+                    comments = await commentsRes.json();
+                } catch (e) {
+                    console.log('Erreur chargement commentaires');
+                }
                 
                 const card = document.createElement('div');
                 card.className = 'post-card';
                 
                 card.innerHTML = `
                     <h2 class="post-title">${post.titre}</h2>
-                    <div class="post-date">📅 ${post.date}</div>
+                    <div class="post-date">
+                        <span>📅 ${post.date}</span>
+                    </div>
                     <p class="post-description">${post.description}</p>
                     <div class="post-meta">
-                        <span class="meta-item">✍️ ${post.auteur}</span>
-                        <span class="lang-badge">${post.langage}</span>
+                        <span class="meta-item">✍️ ${post.auteur || 'Anonyme'}</span>
+                        <span class="lang-badge">${post.langage || 'Non spécifié'}</span>
                     </div>
                     <div class="post-actions">
                         <a onclick="incrementVues(${post.id}, '${post.url}')" class="btn-link">
@@ -753,7 +1152,9 @@
         // ========== COMMENTAIRES ==========
         function toggleComments(postId) {
             const commentsDiv = document.getElementById(`comments-${postId}`);
-            commentsDiv.style.display = commentsDiv.style.display === 'none' ? 'block' : 'none';
+            if (commentsDiv) {
+                commentsDiv.style.display = commentsDiv.style.display === 'none' ? 'block' : 'none';
+            }
         }
 
         async function addComment(postId) {
@@ -782,7 +1183,7 @@
                 });
                 
                 input.value = '';
-                filterPosts(); // Recharger pour voir le commentaire
+                filterPosts();
                 
             } catch (error) {
                 alert('Erreur lors de l\'ajout du commentaire');
@@ -810,33 +1211,24 @@
             }
         }
 
-        // ========== MESSAGE ==========
-        function showMessage(text) {
-            const msg = document.getElementById('welcomeMessage');
-            msg.textContent = text;
-            msg.style.display = 'block';
-            
-            setTimeout(() => {
-                msg.style.opacity = '0';
-                setTimeout(() => {
-                    msg.style.display = 'none';
-                    msg.style.opacity = '1';
-                }, 500);
-            }, 3000);
-        }
-
         // ========== THEME ==========
         function toggleTheme() {
             const currentTheme = document.documentElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', newTheme);
-            document.getElementById('theme-icon').textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            
+            const icon = document.getElementById('theme-icon');
+            icon.textContent = newTheme === 'dark' ? '☀️' : '🌙';
         }
 
         // ========== BACK TO TOP ==========
         window.onscroll = function() {
             const btn = document.getElementById('backToTop');
-            btn.style.display = document.body.scrollTop > 200 || document.documentElement.scrollTop > 200 ? 'block' : 'none';
+            if (document.body.scrollTop > 200 || document.documentElement.scrollTop > 200) {
+                btn.style.display = 'block';
+            } else {
+                btn.style.display = 'none';
+            }
         };
 
         function scrollToTop() {
@@ -845,12 +1237,17 @@
 
         // ========== TRACKING RESEAUX ==========
         function trackSocialClick(platform) {
+            let socialStats = JSON.parse(localStorage.getItem('socialStats') || '{}');
+            socialStats[platform] = (socialStats[platform] || 0) + 1;
+            localStorage.setItem('socialStats', JSON.stringify(socialStats));
+            
             const urls = {
                 facebook: 'https://facebook.com/khaled.souleymane',
                 instagram: 'https://instagram.com/khaled.souleymane',
                 linkedin: 'https://linkedin.com/in/khaled-souleymane',
                 email: 'mailto:khaledabram1@gmail.com'
             };
+            
             window.open(urls[platform], '_blank');
         }
 
